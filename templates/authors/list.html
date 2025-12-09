@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Authors - Blue Ink House{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Authors</h1>
+    <p>Manage authors and approve pending submissions</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="get" class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Search by name or email..." value="{{ search_query }}">
+            <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <div class="btn-group w-100" role="group">
+            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}" class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">
+                All
+            </a>
+            <a href="?status=pending{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline-primary {% if status_filter == 'pending' %}active{% endif %}">
+                Pending
+            </a>
+            <a href="?status=approved{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-outline-primary {% if status_filter == 'approved' %}active{% endif %}">
+                Approved
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if authors %}
+    <div class="row">
+        {% for author in authors %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    {% if author.profile_image %}
+                        <img src="{{ author.profile_image.url }}" class="card-img-top" alt="{{ author.name }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <span class="text-muted">No Image</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ author.name }}</h5>
+                        <p class="card-text text-muted">{{ author.email }}</p>
+                        {% if author.bio %}
+                            <p class="card-text small">{{ author.bio|truncatewords:20 }}</p>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            {% if author.status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% else %}
+                                <span class="badge bg-success">Approved</span>
+                            {% endif %}
+                            <span class="badge bg-info">{{ author.number_of_books }} Books</span>
+                        </div>
+                        
+                        <small class="text-muted">Created: {{ author.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    
+                    <div class="card-footer bg-white">
+                        {% if author.status == 'pending' %}
+                            <a href="{% url 'approve_author' author.id %}" class="btn btn-success btn-sm w-100">
+                                Approve
+                            </a>
+                        {% else %}
+                            <span class="text-success">✓ Approved</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="no-results">
+        <h4>No authors found</h4>
+        <p>Try adjusting your search or <a href="{% url 'create_author' %}">create a new author</a>.</p>
+    </div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'create_author' %}" class="btn btn-primary">Add New Author</a>
+</div>
+{% endblock %}

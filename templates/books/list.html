@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Books - Blue Ink House{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Books</h1>
+    <p>Browse and search all books by approved authors</p>
+</div>
+
+<div class="search-box">
+    <form method="get" class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Search by title, genre, or author name..." value="{{ search_query }}">
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if search_query %}
+            <a href="{% url 'book_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if books %}
+    <div class="row">
+        {% for book in books %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" class="card-img-top" alt="{{ book.title }}" style="height: 300px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <span class="text-muted">No Cover</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ book.title }}</h5>
+                        <p class="card-text">
+                            <strong>Author:</strong> 
+                            <a href="{% url 'author_list' %}?q={{ book.author.name }}">{{ book.author.name }}</a>
+                        </p>
+                        <p class="card-text">
+                            <strong>Genre:</strong> 
+                            <span class="badge bg-info">{{ book.genre }}</span>
+                        </p>
+                        <p class="card-text">{{ book.description|truncatewords:30 }}</p>
+                        
+                        <small class="text-muted">Published: {{ book.created_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="no-results">
+        <h4>No books found</h4>
+        <p>
+            {% if search_query %}
+                Try adjusting your search or 
+            {% endif %}
+            <a href="{% url 'create_book' %}">add a new book</a>.
+        </p>
+    </div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'create_book' %}" class="btn btn-primary">Add New Book</a>
+</div>
+{% endblock %}
